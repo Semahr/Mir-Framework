@@ -1,6 +1,6 @@
-# BackendFramework Documentation
+# Mir Framework Documentation
 
-BackendFramework is a Delphi HTTP backend framework built around explicit dependency registration, attribute-based routing, DTO binding/validation, middleware pipelines, and typed application options.
+Mir Framework is a Delphi HTTP backend framework built around explicit dependency registration, attribute-based routing, DTO binding/validation, middleware pipelines, and typed application options.
 
 ## Documentation sections
 

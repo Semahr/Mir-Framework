@@ -134,6 +134,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   AppExceptions;
 
 constructor TDependencyDescriptor.Create(const ADependencyType: PTypeInfo; const AImplementationType: TClass);

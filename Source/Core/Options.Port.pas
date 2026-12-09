@@ -23,10 +23,12 @@ type
     property Value: T read GetValue;
   end;
 
-  TOptions<T: class> = class(TInterfacedObject, IOptions<T>)
+  // Both interfaces borrow the wrapper; its owner controls its lifetime.
+  TOptions<T: class> = class(TObject, IInterface, IOptions<T>)
   private
     FValue: T;
   protected
+    function QueryInterface(const IID: TGUID; out Obj): HResult; stdcall;
     function _AddRef: Integer; stdcall;
     function _Release: Integer; stdcall;
   public
@@ -40,6 +42,14 @@ type
   end;
 
 implementation
+
+function TOptions<T>.QueryInterface(const IID: TGUID; out Obj): HResult;
+begin
+  if GetInterface(IID, Obj) then
+    Result := 0
+  else
+    Result := HResult($80004002); // E_NOINTERFACE
+end;
 
 function TOptions<T>._AddRef: Integer;
 begin

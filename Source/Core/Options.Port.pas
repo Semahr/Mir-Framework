@@ -23,10 +23,19 @@ type
     property Value: T read GetValue;
   end;
 
-  TOptions<T: class> = class(TInterfacedObject, IOptions<T>)
+  /// <summary>
+  /// Wraps a materialized options section and exposes it behind IOptions&lt;T&gt;.
+  /// </summary>
+  /// <remarks>
+  /// The registry owns the wrapper (and therefore the wrapped value), so the interface must not
+  /// participate in reference counting. Deriving from TObject and implementing IInterface
+  /// explicitly is required: hiding TInterfacedObject._AddRef/_Release breaks RTL helpers such as
+  /// Supports, which would destroy the wrapper while resolving its interface.
+  /// </remarks>
+  TOptions<T: class> = class(TObject, IOptions<T>)
   private
     FValue: T;
-  protected
+    function QueryInterface(const IID: TGUID; out Obj): HResult; stdcall;
     function _AddRef: Integer; stdcall;
     function _Release: Integer; stdcall;
   public
@@ -40,6 +49,17 @@ type
   end;
 
 implementation
+
+uses
+  System.SysUtils;
+
+function TOptions<T>.QueryInterface(const IID: TGUID; out Obj): HResult;
+begin
+  if GetInterface(IID, Obj) then
+    Result := S_OK
+  else
+    Result := E_NOINTERFACE;
+end;
 
 function TOptions<T>._AddRef: Integer;
 begin
